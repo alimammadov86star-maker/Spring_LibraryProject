@@ -1,13 +1,10 @@
 package com.example.demo.controller;
 
-import com.example.demo.model.dto.auth.AuthResponse;
-import com.example.demo.model.dto.auth.LoginRequest;
-import com.example.demo.model.dto.auth.LoginResponse;
-import com.example.demo.model.dto.auth.RegisterRequest;
+import com.example.demo.model.dto.auth.*;
 import com.example.demo.service.AuthService;
-import com.example.demo.service.UserService;
+import com.example.demo.service.OtpService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,22 +14,14 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/auth")
+@Tag(name = "Auth Controller", description = "Endpoints for Authorization")
 public class AuthController {
 
     private final AuthService authService;
-    private final UserService userService;
-
-//    @GetMapping("/csrf")
-//    public Map<String, String> csrf(CsrfToken token){
-//
-//        return Map.of(
-//                "headerName", token.getHeaderName(),
-//                "token", token.getToken()
-//        );
-//    }
+    private final OtpService otpService;
 
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request){
+    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
         AuthResponse response = authService.register(request);
 
         return ResponseEntity
@@ -40,24 +29,14 @@ public class AuthController {
                 .body(response);
     }
 
+    @ResponseStatus(HttpStatus.OK)
     @PostMapping("/login")
     public LoginResponse login(@Valid @RequestBody LoginRequest request) {
-
         return authService.login(request);
     }
 
-//    @GetMapping("/me")
-//    public AuthResponse me(Authentication auth) {
-//        String role = auth.getAuthorities()
-//                .iterator()
-//                .next()
-//                .getAuthority()
-//                .replaceFirst("^ROLE_", "");
-//
-//        return new AuthResponse(
-//                "Authenticated user",
-//                auth.getName(),
-//                role
-//        );
-//    }
+    @PostMapping("/logout")
+    public void logout(@Valid @RequestBody RefreshTokenRequest request) {
+        authService.logout(request);
+    }
 }
