@@ -1,9 +1,11 @@
 package com.example.demo.controller;
 
+import com.example.demo.model.dto.auth.VerifyEmailRequest;
 import com.example.demo.model.dto.author.AuthorRequest;
 import com.example.demo.model.dto.author.AuthorResponse;
 import com.example.demo.model.entity.Author;
 import com.example.demo.service.AuthorService;
+import com.example.demo.service.OtpService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -13,9 +15,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -25,6 +30,8 @@ import java.util.List;
 public class AuthorController {
 
     private final AuthorService authorService;
+    private final OtpService otpService;
+
     @Operation(summary = "Get all authors", description = "Return all authors from a database")
 
     @GetMapping
@@ -71,4 +78,22 @@ public class AuthorController {
         authorService.delete(id);
     }
 
+    @PostMapping("/verify-email")
+    public Map<String, String> verifyEmail(
+            @Valid @RequestBody VerifyEmailRequest request
+    ) {
+        boolean verified = otpService.verifyOtp(
+                request.email(),
+                request.code()
+        );
+
+        if (!verified) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid, expired or blocked code"
+            );
+        }
+
+        return Map.of("message", "Email verified successfully");
+    }
 }
